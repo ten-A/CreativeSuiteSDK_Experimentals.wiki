@@ -1,0 +1,118 @@
+===テンプレートプロジェクトを利用したエクステンション開発===
+
+==PlayerDebugModeの設定==
+現在提供されているAdobe Extension SDKの前身であるCreative Suite SDKのver.1.5がCS5エクステンション向けにリリースされたのが2011年の春なのですが、当時はFlashベースでアプリ開発フローはFlexとかAIRのものでした。当時もFlashプレーヤー絡みのデバッグではこのモードの設定が必須でした。このCSSDKも同一のテクノロジーを流用したものですからPlayerDebugModeでのコントロールが盛り込まれたことは自然な成り行きでしょう。
+ここで注意点なのですが、CS5以降の各メジャーバージョンに対してそれぞれにモード設定が必要となります。必要なものを設定して下さい。
+
+'''Macintosh'''
+{|
+|CS5/5.5
+|~/Library/Preferences/com.adobe.CSXS.2.5.plist
+|-
+|CS6
+|~/Library/Preferences/com.adobe.CSXS.3.plist
+|-
+|CC
+|~/Library/Preferences/com.adobe.CSXS.4.plist
+|-
+|CC2014
+|~/Library/Preferences/com.adobe.CSXS.5.plist
+|-
+|CC2015|
+~/Library/Preferences/com.adobe.CSXS.6.plist
+|-
+|CC2015.3,CC2017
+|~/Library/Preferences/com.adobe.CSXS.7.plist
+|}
+
+'''Windows'''
+レジストリエディタを開き下記の必要なキーを設定して下さい。
+{|
+|CS5/5.5|HKEY_CURRENT_USER/Software/Adobe/CSXS.2.5|-
+|CS6|HKEY_CURRENT_USER/Software/Adobe/CSXS.3|-
+|CC|HKEY_CURRENT_USER/Software/Adobe/CSXS.4|-
+|CC2014|HKEY_CURRENT_USER/Software/Adobe/CSXS.5|-
+|CC2015|HKEY_CURRENT_USER/Software/Adobe/CSXS.6|-
+|CC2015.3,CC2017|HKEY_CURRENT_USER/Software/Adobe/CSXS.7|}
+
+全て'''PlayerDebugMode'''というエントリを追加して値を1（String）に設定します。
+
+まずマニフェストファイルを編集しましょう。
+
+manifest_path.png
+
+以下に示すのはmanifest.xmlのテンプレートを開いた状態です。
+<code>
+ <?xml version="1.0" encoding="UTF-8"?>
+ <ExtensionManifest Version="4.0" ExtensionBundleId="com.example.templateExtension" ExtensionBundleVersion="1.0.0"
+        ExtensionBundleName="templateExtension" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+ <!--エクステンションバンドルIDはアプリケーションがエクステンションを認識するために必要な情報です。通常は所有するURLをリバースしたものとエクステンション名を繋げて利用します。-->
+    <Author><![CDATA[このブラケットの中は製作者の名前を書きます。]]></Author>
+    <Abstract><![CDATA[こちらのブラケット内はエクステンションの概要を書きます。無くてもかまいません]]></Abstract>
+    <ExtensionList>
+    <!--エクステンションIDは前出のExtensionBundleIdと同じものを設定しておきましょう。バージョンもExtensionBundleVersionに合わせます。-->
+        <Extension Id="com.example.templateExtension" Version="1.0.0" />
+    </ExtensionList>
+    <ExecutionEnvironment>
+        <HostList>
+            <!-- 各アプリケーションのHostのコメントアウトを削除して有効化します。バージョンは２種類の書き方があって、数値のみの場合は最低バージョン、数値を配列で用意すると動作可能バージョンレンジとなります。PhotoshopはCC以降スタンダードとエクステンデッドを廃止しましたが、CC以降でもPHXSとPHSP両方を指定して下さい。 -->
+            <!-- Photoshop -->
+            <!-- <Host Name="PHXS" Version="[15.0,15.9]" />-->
+            
+            <!-- <Host Name="PHSP" Version="[15.0,15.9]" />-->
+            
+            <!-- Illustrator -->
+            <!-- <Host Name="ILST" Version="[18.0,18.9]" />-->
+            <!-- InDesign -->
+            <!-- <Host Name="IDSN" Version="[10.0,10.9]" /> -->
+            <!-- InCopy -->
+            <!-- <Host Name="AICY" Version="[10.0,10.9]" /> -->
+            <!-- Premiere -->
+            <!-- <Host Name="PPRO" Version="[8.0,8.9]" /> -->
+            <!-- AfterEffects -->
+            <!-- <Host Name="AEFT" Version="[13.0,13.9]" /> -->
+            <!-- Audition -->
+            <!-- <Host Name="AUDT" Version="8.0" />   -->
+            <!-- PRELUDE -->
+            <!-- <Host Name="PRLD" Version="3.0" />   -->
+            <!-- FLASH Pro -->
+            <!-- <Host Name="FLPR" Version="[14.0,15.9]" /> -->
+        </HostList>
+        <LocaleList>
+            <Locale Code="All" />
+        </LocaleList>
+        <RequiredRuntimeList>
+            <RequiredRuntime Name="CSXS" Version="4.0" /><!--CEPのランタイムバージョンです。下位互換があるのでコンテキストメニューやフライアウトメニュー等が必要なければ低いままでOK。CC2017では7.0となります。-->
+        </RequiredRuntimeList>
+    </ExecutionEnvironment>
+    <DispatchInfoList>
+        <Extension Id="com.example.templateExtension"><!--こちらも前出ものに合わせます-->
+            <DispatchInfo >
+                <Resources>
+                <MainPath>./index.html</MainPath><!--エクステンションのUIとなるHTMLです。テンプレートの構造を改変しない場合はこのままでOK-->
+                <ScriptPath>./jsx/hostscript.jsx</ScriptPath><!--アプリケーションを直接コントロールする為の関数等を収容したExtendscriptファイルを指定します。-->
+                </Resources>
+                <Lifecycle>
+                    <AutoVisible>true</AutoVisible>
+                </Lifecycle>
+                <UI>
+                    <Type>Panel</Type>
+                    <Menu>Template Extension</Menu><!--ここで指定した名前がウインドウｰ>エクステンション メニューに表示されます。-->
+                    <Geometry>
+                        <Size><!--デフォルトのパネルサイズです。最大サイズ・最小サイズの指定もできますがmanifest.xmlの解説を読んで下さい。-->
+                            <Height>200</Height>
+                            <Width>300</Width>
+                        </Size>
+                    </Geometry>
+                    <!--パネルをアイコン化した時に表示されるアイコンファイルを指定します。22px✕22px前後のものを居用意して下さい。-->
+                    <!--<Icons>
+                        <Icon Type="Normal">./icons/regular.png</Icon>
+                        <Icon Type="RollOver">./icons/active.png</Icon>
+                    </Icons>-->
+                </UI>
+            </DispatchInfo>
+        </Extension>
+    </DispatchInfoList>
+ </ExtensionManifest>
+</code>
+これに手を入れていきます。（コメントがかなりしつこいので削除してしまった方が見通しが良くなって編集しやすいかもしれません。）
