@@ -1,48 +1,4 @@
-===テンプレートプロジェクトを利用したエクステンション開発===
-
-==PlayerDebugModeの設定==
-現在提供されているAdobe Extension SDKの前身であるCreative Suite SDKのver.1.5がCS5エクステンション向けにリリースされたのが2011年の春なのですが、当時はFlashベースでアプリ開発フローはFlexとかAIRのものでした。当時もFlashプレーヤー絡みのデバッグではこのモードの設定が必須でした。このCSSDKも同一のテクノロジーを流用したものですからPlayerDebugModeでのコントロールが盛り込まれたことは自然な成り行きでしょう。
-ここで注意点なのですが、CS5以降の各メジャーバージョンに対してそれぞれにモード設定が必要となります。必要なものを設定して下さい。
-
-'''Macintosh'''
-{|
-|CS5/5.5
-|~/Library/Preferences/com.adobe.CSXS.2.5.plist
-|-
-|CS6
-|~/Library/Preferences/com.adobe.CSXS.3.plist
-|-
-|CC
-|~/Library/Preferences/com.adobe.CSXS.4.plist
-|-
-|CC2014
-|~/Library/Preferences/com.adobe.CSXS.5.plist
-|-
-|CC2015|
-~/Library/Preferences/com.adobe.CSXS.6.plist
-|-
-|CC2015.3,CC2017
-|~/Library/Preferences/com.adobe.CSXS.7.plist
-|}
-
-'''Windows'''
-レジストリエディタを開き下記の必要なキーを設定して下さい。
-{|
-|CS5/5.5|HKEY_CURRENT_USER/Software/Adobe/CSXS.2.5|-
-|CS6|HKEY_CURRENT_USER/Software/Adobe/CSXS.3|-
-|CC|HKEY_CURRENT_USER/Software/Adobe/CSXS.4|-
-|CC2014|HKEY_CURRENT_USER/Software/Adobe/CSXS.5|-
-|CC2015|HKEY_CURRENT_USER/Software/Adobe/CSXS.6|-
-|CC2015.3,CC2017|HKEY_CURRENT_USER/Software/Adobe/CSXS.7|}
-
-全て'''PlayerDebugMode'''というエントリを追加して値を1（String）に設定します。
-
-まずマニフェストファイルを編集しましょう。
-
-manifest_path.png
-
-以下に示すのはmanifest.xmlのテンプレートを開いた状態です。
-<code>
+<code><<nowiki>>
  <?xml version="1.0" encoding="UTF-8"?>
  <ExtensionManifest Version="4.0" ExtensionBundleId="com.example.templateExtension" ExtensionBundleVersion="1.0.0"
         ExtensionBundleName="templateExtension" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
@@ -114,5 +70,4 @@ manifest_path.png
         </Extension>
     </DispatchInfoList>
  </ExtensionManifest>
-</code>
-これに手を入れていきます。（コメントがかなりしつこいので削除してしまった方が見通しが良くなって編集しやすいかもしれません。）
+</<nowiki>></code>
